@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Hawaii 2027 Trip Board</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{--deep:#064e5c;--lagoon:#0b8f94;--foam:#e4f7f3;--sand:#fff6e3;--card:#fffdf8;--coral:#d9435a;--mango:#ffb22e;--palm:#1f7a4d;--ink:#14343b;--soft:#4f6d72;--line:#f0dfbd}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--sand);color-scheme:light}
+header{background:linear-gradient(170deg,#ff8a5c 0%,#ffb22e 38%,#35c4b5 72%,#0b8f94 100%);color:#fff;text-align:center;padding:26px 16px 44px;position:relative;text-shadow:0 2px 8px rgba(6,60,70,.45)}
+h1{font:400 clamp(2.1rem,9vw,3.4rem)/1.2 Pacifico,cursive;margin:0}
+header p{margin:4px 0 0;font-weight:800}
+header svg{position:absolute;left:0;bottom:-1px;width:100%;height:28px}
+main{max-width:720px;margin:0 auto;padding:12px 14px 60px}
+.me{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:800;margin-bottom:12px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:sticky;top:0;background:var(--sand);padding:8px 0;z-index:2}
+button,input,select{font:inherit;color:var(--ink);border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px 10px;min-height:42px}
+button{cursor:pointer;font-weight:800}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--lagoon);outline-offset:1px}
+nav button{padding:8px 2px;font-size:.95rem}
+nav button[aria-selected=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.go{background:var(--coral);border-color:var(--coral);color:#fff}
+.chip[aria-pressed=true]{background:var(--palm);border-color:var(--palm);color:#fff}
+.chip{border-radius:999px;padding:4px 12px;min-height:36px}
+form{display:flex;flex-wrap:wrap;gap:8px;background:var(--foam);padding:12px;border-radius:16px;margin:10px 0 16px}
+form input[type=text]{flex:1 1 180px;min-width:0}
+h2{color:var(--deep);font-size:1.15rem;margin:22px 0 4px}
+.hint{color:var(--soft);margin:0 0 8px;font-size:.92rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 10px;margin:6px 0}
+.row .t{flex:1 1 170px;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.row.done .t{text-decoration:line-through;color:var(--soft)}
+.row input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--palm);flex:none}
+.x{border:none;background:none;color:var(--soft);min-width:40px}
+.sure{background:var(--coral);color:#fff}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.tile{background:var(--deep);color:#fff;border-radius:16px;padding:12px}
+.tile b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.who{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%}
+#status{background:var(--mango);border-radius:12px;padding:10px 12px;font-weight:800;margin-bottom:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>Aloha, Hawaii 2027</h1>
+<p id="sub"></p>
+<p id="count"></p>
+<svg viewBox="0 0 720 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff6e3" d="M0 14 Q60 0 120 14 T240 14 T360 14 T480 14 T600 14 T720 14 V28 H0Z"/></svg>
+</header>
+<main>
+<div id="status" role="status">Loading the trip board...</div>
+<div class="me">I am <span id="mebtns"></span></div>
+<nav role="tablist">
+<button role="tab" data-tab="pack">Packing</button>
+<button role="tab" data-tab="money">Money</button>
+<button role="tab" data-tab="plan">Plan</button>
+<button role="tab" data-tab="todo">To do</button>
+</nav>
+
+<section id="pack">
+<form id="fGear">
+<input type="text" id="gName" placeholder="Add something to take" maxlength="80" required aria-label="Item">
+<select id="gKind" aria-label="List"><option value="group">Group item</option><option value="each">Everyone brings</option></select>
+<select id="gWho" aria-label="Who brings it"></select>
+<button class="go">Add</button>
+</form>
+<h2>Group gear</h2>
+<p class="hint">One person brings it for everyone. Pick a name, tick it when it is in your bag.</p>
+<div id="groupList"></div>
+<h2>Everyone brings their own</h2>
+<p class="hint">Choose your name at the top, then tick what you have packed.</p>
+<div id="eachList"></div>
+</section>
+
+<section id="money">
+<div class="totals" id="totals"></div>
+<h2>Settle up</h2>
+<div id="settle"></div>
+<h2>Add an expense</h2>
+<form id="fExp">
+<input type="text" id="eDesc" placeholder="What was it? (car, groceries)" maxlength="80" required aria-label="Description">
+<input type="number" id="eAmt" placeholder="$ amount" min="0.01" step="0.01" max="100000" inputmode="decimal" required aria-label="Amount in dollars">
+<label>Paid by <select id="ePaid"></select></label>
+<div class="who">Split between <span id="eSplit"></span></div>
+<button class="go">Add expense</button>
+</form>
+<div id="expList"></div>
+</section>
+
+<section id="plan">
+<form id="fPlan">
+<select id="pDay" aria-label="Day"></select>
+<input type="text" id="pText" placeholder="Flight, stay, hike, dinner, address..." maxlength="200" required aria-label="Plan">
+<button class="go">Add</button>
+</form>
+<div id="planList"></div>
+</section>
+
+<section id="todo">
+<form id="fTodo">
+<input type="text" id="tName" placeholder="Something to do before we go" maxlength="100" required aria-label="To do">
+<select id="tWho" aria-label="Who"></select>
+<button class="go">Add</button>
+</form>
+<div id="todoList"></div>
+<h2>Good to know</h2>
+<div class="row"><span class="t">Hawaii bans the sale of sunscreen with oxybenzone or octinoxate. Bring reef-safe.</span></div>
+<div class="row"><span class="t">Arriving passengers fill out a Hawaii agriculture form. Do not pack fresh fruit, plants or soil.</span></div>
+<div class="row"><span class="t">January is big-surf and rainy season. North shores can be deadly. Check conditions, never turn your back on the ocean.</span></div>
+<div class="row"><span class="t">Camp stove fuel cannot fly. Buy it after you land.</span></div>
+<div class="row"><span class="t">Emergency: 911.</span></div>
+</section>
+</main>
+<script>
+let P=[];
+const URL_='https://rsmklieadiubatoujjch.supabase.co/rest/v1/';
+const KEY='sb_publishable_L0TbHaBK6DveL-1ZHdTy4w_UMT5EkmW';
+let code=location.hash.slice(1);
+try{if(code)localStorage.setItem('hi27code',code);else code=localStorage.getItem('hi27code')||''}catch(e){}
+async function api(path,method,body){
+  const r=await fetch(URL_+path,{method:method||'GET',cache:'no-store',signal:AbortSignal.timeout(10000),
+    headers:{apikey:KEY,'x-trip-code':code,'Content-Type':'application/json',Prefer:'return=minimal'},body:body&&JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);
+  return method&&method!=='GET'?null:r.json();
+}
+const $=id=>document.getElementById(id);
+const data={gear:[],expenses:[],plan:[],todos:[]};
+let ready=false,me='',tab='pack',armed='';
+try{me=localStorage.getItem('hi27me')||'';tab=localStorage.getItem('hi27tab')||'pack'}catch(e){}
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+function el(tag,props,...kids){const n=document.createElement(tag);Object.assign(n,props||{});n.append(...kids.filter(k=>k!=null));return n}
+const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const say=t=>{$('status').textContent=t;$('status').hidden=!t};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+async function write(fn){
+  if(!ready){say('Not connected, so nothing was saved.');return false}
+  try{await fn();say('');await load();return true}
+  catch(e){say('That did not save. Check your signal and try again.');return false}
+}
+const add=(col,obj)=>{const id=newId();return write(()=>api('hawaii_board','POST',{col,id,data:{...obj,id,at:Date.now()}}))};
+const patch=(col,id,obj)=>write(()=>api('rpc/hawaii_patch','POST',{p_col:col,p_id:id,p_patch:obj}));
+const remove=(col,id)=>write(()=>api('hawaii_board?col=eq.'+col+'&id=eq.'+encodeURIComponent(id),'DELETE'));
+
+function delBtn(col,id){
+  const k=col+id;
+  return el('button',{type:'button',className:'x'+(armed===k?' sure':''),textContent:armed===k?'Delete?':'✕',ariaLabel:'Delete',
+    onclick:()=>{if(armed===k){armed='';remove(col,id)}else{armed=k;render()}}});
+}
+function options(sel,blank){
+  sel.replaceChildren(...(blank?[el('option',{value:'',textContent:blank})]:[]),...P.map(p=>el('option',{value:p,textContent:p})));
+}
+function whoSelect(col,item){
+  const s=el('select',{ariaLabel:'Who for '+item.name});
+  options(s,'Nobody yet');s.value=item.who||'';
+  s.onchange=()=>patch(col,item.id,{who:s.value});
+  return s;
+}
+function checkRow(col,item,checked,onToggle,extra){
+  const c=el('input',{type:'checkbox',checked,ariaLabel:'Done: '+item.name});
+  c.onchange=()=>{if(onToggle(c.checked)===false)c.checked=!c.checked};
+  return el('div',{className:'row'+(checked?' done':'')},c,el('span',{className:'t',textContent:item.name}),...extra,delBtn(col,item.id));
+}
+const sorted=a=>[...a].sort((x,y)=>(x.at||0)-(y.at||0));
+const fill=(id,nodes,empty)=>$(id).replaceChildren(...(nodes.length?nodes:[el('p',{className:'hint',textContent:empty})]));
+
+function balances(){
+  const bal=Object.fromEntries(P.map(p=>[p,0]));let total=0;const share={...bal};
+  for(const e of data.expenses){
+    const s=P.filter(p=>(e.split||[]).includes(p)),c=Math.round(e.cents);
+    if(!s.length||!(c>0)||!P.includes(e.paidBy))continue;
+    bal[e.paidBy]+=c;
+    s.forEach((p,i)=>{const part=Math.floor(c/s.length)+(i<c%s.length?1:0);bal[p]-=part;if(!e.settle)share[p]+=part});
+    if(!e.settle)total+=c;
+  }
+  const owe=P.filter(p=>bal[p]<0).map(p=>[p,-bal[p]]),get=P.filter(p=>bal[p]>0).map(p=>[p,bal[p]]),pays=[];
+  let i=0,j=0;
+  while(i<owe.length&&j<get.length){
+    const a=Math.min(owe[i][1],get[j][1]);pays.push([owe[i][0],get[j][0],a]);
+    owe[i][1]-=a;get[j][1]-=a;if(!owe[i][1])i++;if(!get[j][1])j++;
+  }
+  return{total,share,pays};
+}
+
+function renderMoney(){
+  const{total,share,pays}=balances();
+  const tile=(l,v)=>el('div',{className:'tile'},l,el('b',{textContent:v}));
+  $('totals').replaceChildren(tile('Trip total',money(total)),...(me?[tile(me+"'s share",money(share[me]))]:[]));
+  fill('settle',pays.map(([f,t,a])=>{
+    const k='pay'+f+t;
+    return el('div',{className:'row'},el('span',{className:'t',textContent:f+' owes '+t+' '+money(a)}),
+      el('button',{type:'button',className:armed===k?'sure':'',textContent:armed===k?'Confirm paid':'Mark paid',onclick:()=>{
+        if(armed===k){armed='';add('expenses',{desc:f+' paid back '+t,cents:a,paidBy:f,split:[t],settle:true})}else{armed=k;render()}}}));
+  }),'All square. Nobody owes anything.');
+  fill('expList',sorted(data.expenses).reverse().map(e=>el('div',{className:'row'},
+    el('span',{className:'t',textContent:e.desc+(e.settle?'':' · '+e.paidBy+' paid, split '+((e.split||[]).length===P.length?P.length+' ways':(e.split||[]).join(', ')))}),
+    el('b',{textContent:money(e.cents)}),delBtn('expenses',e.id))),'No expenses yet.');
+}
+
+function render(){
+  fill('groupList',sorted(data.gear.filter(g=>g.kind!=='each')).map(g=>
+    checkRow('gear',g,!!g.packed,v=>{patch('gear',g.id,{packed:v})},[whoSelect('gear',g)])),'Nothing yet. Add the first item above.');
+  fill('eachList',sorted(data.gear.filter(g=>g.kind==='each')).map(g=>{
+    const n=P.filter(p=>g['got_'+p]).length;
+    return checkRow('gear',g,!!(me&&g['got_'+me]),v=>{if(!me){say('Pick your name at the top first.');return false}patch('gear',g.id,{['got_'+me]:v})},
+      [el('span',{className:'hint',textContent:n+'/'+P.length+' packed'})]);
+  }),'Nothing yet.');
+  fill('todoList',sorted(data.todos).map(t=>checkRow('todos',t,!!t.done,v=>{patch('todos',t.id,{done:v})},[whoSelect('todos',t)])),'Nothing to do yet.');
+  const days=[...new Set(data.plan.map(p=>p.day))].sort();
+  fill('planList',days.flatMap(d=>[el('h2',{textContent:dayName(d)}),...sorted(data.plan.filter(p=>p.day===d)).map(p=>
+    el('div',{className:'row'},el('span',{className:'t',textContent:p.text}),delBtn('plan',p.id)))]),'No plans yet.');
+  renderMoney();
+}
+
+const dayName=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+for(let d=3;d<=14;d++){const v='2027-01-'+String(d).padStart(2,'0');$('pDay').append(el('option',{value:v,textContent:dayName(v)}))}
+$('gKind').onchange=()=>{$('gWho').hidden=$('gKind').value==='each'};
+
+const split=new Set();
+function drawChips(){
+  $('eSplit').replaceChildren(...P.map(p=>el('button',{type:'button',className:'chip',textContent:p,ariaPressed:String(split.has(p)),
+    onclick:()=>{split.has(p)?split.delete(p):split.add(p);drawChips()}})));
+  $('mebtns').replaceChildren(...P.map(p=>el('button',{type:'button',className:'chip',textContent:p,ariaPressed:String(me===p),
+    onclick:()=>{me=p;save('hi27me',p);$('ePaid').value=p;drawChips();render()}})));
+}
+function show(t){
+  if(!['pack','money','plan','todo'].includes(t))t='pack';
+  tab=t;save('hi27tab',t);
+  document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==t);
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+
+function onSubmit(id,fn){$(id).onsubmit=async ev=>{ev.preventDefault();const b=ev.submitter;if(b)b.disabled=true;await fn();if(b)b.disabled=false}}
+onSubmit('fGear',async()=>{const name=$('gName').value.trim(),kind=$('gKind').value;if(name&&await add('gear',{name,kind,who:kind==='each'?'':$('gWho').value,packed:false}))$('gName').value=''});
+onSubmit('fTodo',async()=>{const name=$('tName').value.trim();if(name&&await add('todos',{name,who:$('tWho').value,done:false}))$('tName').value=''});
+onSubmit('fPlan',async()=>{const text=$('pText').value.trim();if(text&&await add('plan',{day:$('pDay').value,text}))$('pText').value=''});
+onSubmit('fExp',async()=>{
+  const desc=$('eDesc').value.trim(),cents=Math.round(parseFloat($('eAmt').value)*100);
+  if(!split.size){say('Pick at least one person to split between.');return}
+  if(desc&&cents>0&&await add('expenses',{desc,cents,paidBy:$('ePaid').value,split:P.filter(p=>split.has(p))})){$('eDesc').value='';$('eAmt').value=''}
+});
+
+const left=Math.ceil((new Date(2027,0,3)-new Date())/864e5);
+$('count').textContent=left>1?left+' days to go':left===1?'We leave tomorrow':left>-11?'We are on island time':'Mahalo for the memories';
+show(tab);
+
+let last='',busy=false;
+async function load(){
+  const rows=await api('hawaii_board?select=col,data');
+  const cfg=rows.find(r=>r.col==='config');
+  if(!cfg)throw new Error('code');
+  if(!ready){
+    P=cfg.data.people;P.forEach(p=>split.add(p));
+    $('sub').textContent=cfg.data.dates+' \u00b7 '+P.join(', ');
+    options($('gWho'),'Nobody yet');options($('tWho'),'Anyone');options($('ePaid'));
+    if(P.includes(me))$('ePaid').value=me;else me='';
+    ready=true;drawChips();
+  }
+  const s=JSON.stringify(rows);
+  if(s===last)return;
+  for(const col of Object.keys(data))data[col]=rows.filter(r=>r.col===col).map(r=>r.data);
+  last=s;render();
+}
+async function refresh(){
+  const a=document.activeElement;
+  // do not redraw under an open dropdown
+  if(busy||document.hidden||(ready&&a&&a.tagName==='SELECT'&&!a.closest('form')))return;
+  busy=true;
+  try{await load();say('')}
+  catch(e){say(e.message==='code'?'This link is missing its trip code. Ask Lucas for the full link.':'Cannot reach the board. Check your signal.')}
+  busy=false;
+}
+window.addEventListener('hashchange',()=>location.reload());
+document.addEventListener('visibilitychange',refresh);
+refresh();setInterval(refresh,5000);
+</script>
+</body>
+</html>
